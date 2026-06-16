@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chúc Mừng Sinh Nhật Nhé! 🎉</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: linear-gradient(135deg, #ffe5ec 0%, #ffc3a0 100%);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+        perspective: 1000px;
+      }
+
+      /* Giao diện hộp thiệp */
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(255, 71, 87, 0.2);
+        text-align: center;
+        max-width: 420px;
+        width: 90%;
+        transition: all 0.5s ease;
+        z-index: 10;
+        border: 2px solid #fff;
+      }
+
+      h1 {
+        color: #ff4757;
+        font-size: 2.2rem;
+        margin-bottom: 15px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .avatar {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        border: 4px solid #ff6b81;
+        object-fit: cover;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Lời chúc dạng gõ chữ */
+      .wish-text {
+        color: #57606f;
+        font-size: 1.15rem;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        min-height: 80px; /* Giữ khung không bị nhảy khi chữ chạy */
+        font-weight: 500;
+      }
+
+      /* Nút bấm */
+      .btn {
+        background: linear-gradient(45deg, #ff4757, #ff6b81);
+        color: white;
+        border: none;
+        padding: 14px 35px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 7px 25px rgba(255, 71, 87, 0.6);
+      }
+
+      .btn.hide {
+        display: none; /* Ẩn nút sau khi bấm */
+      }
+
+      /* Hiệu ứng bay bổng của ảnh */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-12px) rotate(3deg);
+        }
+      }
+
+      /* Phần tử trang trí rơi/bay */
+      .element {
+        position: absolute;
+        pointer-events: none;
+        z-index: 1;
+        bottom: -50px;
+        animation: flyUp 4s linear forwards;
+      }
+
+      @keyframes flyUp {
+        0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-110vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="bgMusic" loop>
+      <source src="public/image/videoplayback.m4a" type="audio/mp3" />
+    </audio>
+
+    <div class="card">
+      <img
+        class="avatar"
+        src="https://i.pinimg.com/736x/f6/1c/e0/f61ce051a7c1d58705880a79221f348f.jpg"
+        alt="Birthday Image"
+      />
+      <h1>Happy Birthday! 🎂</h1>
+
+      <div class="wish-text" id="wishText">
+        Bấm vào nút bên dưới để nhận món quà bất ngờ từ anh nha... ✨
+      </div>
+
+      <button class="btn" id="actionBtn" onclick="startCelebration()">
+        Mở Quà Ngay! 🎁
+      </button>
+    </div>
+
+    <script>
+      // Nội dung lời chúc bạn muốn nhắn gửi
+      const realWish =
+        "Chúc bạn tuổi mới luôn ngập tràn niềm vui, ngày càng xinh đẹp, hạnh phúc và sớm đạt được mọi mục tiêu của mình nhé! chúc những điều tốt đẹp luôn đến với em ✨💖🎉";
+
+      const emojis = ["🎈", "🎉", "🎁", "🎂", "💖", "✨", "🥳", "🌸", "⭐"];
+      let musicStarted = false;
+
+      function startCelebration() {
+        // 1. Ẩn nút bấm đi để trải nghiệm trọn vẹn hơn
+        const btn = document.getElementById("actionBtn");
+        btn.classList.add("hide");
+
+        // 2. Bật nhạc nền
+        const music = document.getElementById("bgMusic");
+        music
+          .play()
+          .catch((error) =>
+            console.log("Trình duyệt chặn phát nhạc tự động:", error),
+          );
+
+        // 3. Xóa chữ mặc định và chạy hiệu ứng gõ chữ
+        const wishContainer = document.getElementById("wishText");
+        wishContainer.innerHTML = "";
+        typeWriter(realWish, wishContainer, 0);
+
+        // 4. Kích hoạt hiệu ứng bong bóng rơi/bay LIÊN TỤC
+        setInterval(createDecorations, 150);
+      }
+
+      // Hàm tạo hiệu ứng chữ gõ máy (Typing Effect)
+      function typeWriter(text, element, index) {
+        if (index < text.length) {
+          element.innerHTML += text.charAt(index);
+          index++;
+          setTimeout(() => typeWriter(text, element, index), 60); // 60ms mỗi chữ
+        }
+      }
+
+      // Hàm tạo bóng bay, pháo hoa ngẫu nhiên liên tục
+      function createDecorations() {
+        const element = document.createElement("div");
+        element.classList.add("element");
+
+        // Lấy ngẫu nhiên icon từ mảng
+        element.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+
+        // Vị trí xuất hiện ngẫu nhiên theo chiều ngang (0 -> 100vw)
+        element.style.left = Math.random() * 100 + "vw";
+
+        // Kích thước ngẫu nhiên từ 20px đến 45px
+        element.style.fontSize = Math.random() * (45 - 20) + 20 + "px";
+
+        // Tốc độ bay ngẫu nhiên (từ 3 đến 6 giây)
+        element.style.animationDuration = Math.random() * (6 - 3) + 3 + "s";
+
+        document.body.appendChild(element);
+
+        // Tự động xóa sau khi bay hết màn hình để tránh lag máy
+        setTimeout(() => {
+          element.remove();
+        }, 6000);
+      }
+    </script>
+  </body>
+</html>
